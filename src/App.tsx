@@ -326,7 +326,7 @@ function App() {
           <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
             <Tilt className="mx-auto w-full max-w-[17rem] md:max-w-xs">
               <div className="story-arch">
-                <img src={StoryPhoto} alt="Painting of Khushbu and Jitesh" loading="lazy" />
+                <img src={StoryPhoto} alt="Khushbu and Jitesh" loading="lazy" />
               </div>
             </Tilt>
             <div className="text-center md:text-left">

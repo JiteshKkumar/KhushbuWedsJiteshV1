@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- WhatsApp / social share card, 1200x630. Render: sh tools/og/render.sh  (?a = curtain, ?b = photo) -->
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;600&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: Montserrat, sans-serif; text-align: center; }
+  .card { position: absolute; inset: 0; display: none; }
+  .names { font-family: "Great Vibes", cursive; line-height: 1.15; white-space: nowrap; }
+  .names i { font-style: normal; font-size: .5em; vertical-align: .25em; }
+  .small { text-transform: uppercase; letter-spacing: .26em; font-weight: 600; white-space: nowrap; }
+
+  #a { background: url(../../src/Images/art/paper.webp) center / 600px; }
+  #a .side { position: absolute; left: 0; top: 0; width: 290px; height: 630px; object-fit: cover; object-position: right top; filter: drop-shadow(0 0 18px rgba(0,0,0,.4)); }
+  #a .side.r { left: auto; right: 0; transform: scaleX(-1); }
+  #a .valance { position: absolute; top: -4px; left: 0; width: 1200px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+  #a .photo { position: absolute; left: 415px; top: 104px; width: 370px; height: 340px; object-fit: cover; object-position: 62% 30%;
+    border-radius: 185px 185px 14px 14px; border: 6px solid #fff; box-shadow: 0 0 0 3px #c9962e, 0 14px 30px rgba(62,23,32,.3); }
+  #a .text { position: absolute; top: 450px; left: 290px; width: 620px; color: #7c1f32; }
+  #a .names { font-size: 78px; }
+  #a .small { font-size: 17px; color: #92774f; margin-top: 4px; }
+
+  #b .bg { position: absolute; left: 0; width: 1200px; top: -22px; }
+  #b .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(62,10,18,0) 50%, rgba(62,10,18,.82) 74%, #3e0a12 100%); }
+  #b .frame { position: absolute; inset: 18px; border: 2px solid #d6b56e; border-radius: 14px; }
+  #b .text { position: absolute; bottom: 40px; width: 1200px; color: #f7e3ae; }
+  #b .names { font-size: 104px; color: #fff6e0; text-shadow: 0 3px 14px rgba(0,0,0,.5); }
+  #b .small { font-size: 19px; }
+</style>
+
+<div class="card" id="a">
+  <img class="side" src="../../src/Images/art/open-curtain-wide.webp">
+  <img class="side r" src="../../src/Images/art/open-curtain-wide.webp">
+  <img class="valance" src="../../src/Images/art/valance.webp">
+  <img class="photo" src="../../src/Images/collage/src/62.png">
+  <div class="text">
+    <p class="names">Khushbu <i>&#10084;&#65038;</i> Jitesh</p>
+    <p class="small">Monday, January 25, 2027</p>
+  </div>
+</div>
+
+<div class="card" id="b">
+  <img class="bg" src="../../src/Images/collage/src/62.png">
+  <div class="shade"></div>
+  <div class="frame"></div>
+  <div class="text">
+    <p class="names">Khushbu <i>&#10084;&#65038;</i> Jitesh</p>
+    <p class="small">Monday, January 25, 2027 &nbsp;·&nbsp; Tatanagar</p>
+  </div>
+</div>
+<script>document.getElementById(location.search.slice(1) || "a").style.display = "block";</script>

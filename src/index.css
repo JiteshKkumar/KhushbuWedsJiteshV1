@@ -1,0 +1,1262 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: #F5E6C8 url("./Images/art/paper.webp") center top / 100% auto repeat-y;
+    color: #3E1720;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 1s ease-out;
+  }
+
+}
+
+/* cards rise in as they scroll into view; browsers without scroll timelines just show them */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .collage,
+    .ganesha-card {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+
+/* opening screen. The canvas draws the moving cloth; the two images below it are the
+   first paint and the fallback that simply slides when there is no WebGL or motion is reduced */
+.curtain-cover {
+  display: grid;
+  inset: 0;
+  overflow: hidden;
+  place-items: center;
+  position: fixed;
+  z-index: 60;
+}
+
+.curtain-half {
+  height: 100%;
+  object-fit: cover;
+  object-position: right top;
+  position: absolute;
+  top: 0;
+  transition: translate 1.6s cubic-bezier(0.7, 0, 0.3, 1) 0.35s;
+  width: 50.2%;
+}
+
+.curtain-left {
+  left: 0;
+}
+
+.curtain-right {
+  right: 0;
+  scale: -1 1;
+}
+
+.is-open .curtain-left {
+  translate: -100% 0;
+}
+
+.is-open .curtain-right {
+  translate: 100% 0;
+}
+
+.has-cloth .curtain-half {
+  visibility: hidden;
+}
+
+.curtain-valance {
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4));
+  left: 50%;
+  position: absolute;
+  top: 0;
+  transition: translate 0.9s cubic-bezier(0.6, 0, 0.4, 1) 2.1s;
+  translate: -50% 0;
+  width: 170%;
+}
+
+@media (min-width: 640px) {
+  .curtain-valance {
+    width: 101%;
+  }
+}
+
+.is-open .curtain-valance {
+  translate: -50% -120%;
+}
+
+/* the curtains stay clean: just one gold switch, and a tap anywhere works it */
+.curtain-tap {
+  cursor: pointer;
+  display: grid;
+  inset: 0;
+  place-items: center;
+  position: absolute;
+  z-index: 1;
+}
+
+.is-open .curtain-tap {
+  pointer-events: none;
+}
+
+.open-toggle {
+  animation: toggle-breathe 2.6s ease-in-out infinite;
+  background: linear-gradient(135deg, #8a1f2f, #4a0c15);
+  border: 1.5px solid #d6b56e;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 5px rgba(74, 12, 21, 0.85), 0 0 0 6px #c9962e,
+    0 14px 30px rgba(0, 0, 0, 0.55);
+  display: block;
+  height: 3.4rem;
+  position: relative;
+  transition: opacity 0.4s ease 0.35s, scale 0.4s ease 0.35s;
+  width: 16.5rem;
+}
+
+.open-knob {
+  background: linear-gradient(145deg, #fbe7ad, #c9962e);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  color: #7c1f32;
+  display: grid;
+  height: 2.8rem;
+  left: 0.22rem;
+  place-items: center;
+  position: absolute;
+  top: 0.22rem;
+  transition: translate 0.35s cubic-bezier(0.5, 0, 0.2, 1.3);
+  width: 2.8rem;
+}
+
+.open-label {
+  color: #f7e3ae;
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 3.2rem;
+  padding-left: 2.8rem;
+  text-align: center;
+  text-transform: uppercase;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+
+.is-open .open-toggle {
+  animation: none;
+  opacity: 0;
+  scale: 0.9;
+}
+
+.is-open .open-knob {
+  translate: 13.1rem 0;
+}
+
+.is-open .open-label {
+  opacity: 0;
+}
+
+@keyframes toggle-breathe {
+  50% {
+    scale: 1.04;
+  }
+}
+
+.bell-swing {
+  animation: bell-swing 3.2s ease-in-out infinite alternate;
+  transform-origin: top center;
+}
+
+@keyframes bell-swing {
+  from {
+    rotate: -1.2deg;
+  }
+  to {
+    rotate: 1.2deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain-half,
+  .curtain-valance,
+  .open-toggle {
+    transition-delay: 0s;
+    transition-duration: 0.01ms;
+  }
+
+  .open-toggle,
+  .bell-swing {
+    animation: none;
+  }
+}
+
+/* every event sits in the same painted Ganesha frame; the card grows if its text needs more room */
+.ganesha-card {
+  aspect-ratio: 720 / 1213;
+  background: url("./Images/art/ganesha-frame.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 14px 22px rgba(62, 23, 32, 0.12));
+}
+
+.foliage {
+  opacity: 0.5;
+  pointer-events: none;
+  position: absolute;
+  width: min(26vw, 15rem);
+}
+
+/* gold damask behind Wedding Events only, faded at both ends so it melts into the paper */
+.damask-bg {
+  background: url("./Images/art/damask.webp") center top / 320px auto repeat;
+  inset: -5rem 0 0;  /* starts just under the puja floor */
+  mask-image: linear-gradient(to bottom, transparent, #000 7rem, #000 calc(100% - 14rem), transparent);
+  opacity: 0.2;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+@media (min-width: 640px) {
+  .damask-bg {
+    background-size: 420px auto;
+  }
+}
+
+/* hero backdrop: temple far away, terrace close. Both stand on the bottom edge */
+.hero-scene {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.hero-far,
+.hero-near {
+  left: -1%;
+  position: absolute;
+  width: 102%; /* the spare 1% each side lets them slide with the mouse */
+}
+
+.hero-scene picture,
+.hero-scene img {
+  display: block;
+  width: 100%;
+}
+
+.hero-far {
+  bottom: 0;
+  translate: calc(var(--pointer, 0) * -8px) calc(var(--scrolled, 0px) * 0.3);
+}
+
+/* the empty sky of the painting fades into the paper */
+.hero-far img {
+  mask-image: linear-gradient(to bottom, transparent 30%, #000 55%);
+}
+
+.hero-near {
+  bottom: -0.25rem;
+  filter: drop-shadow(0 -4px 14px rgba(62, 45, 20, 0.22));
+  translate: calc(var(--pointer, 0) * 18px) 0;
+}
+
+.hero-near img {
+  mask-image: linear-gradient(to bottom, transparent, #000 22%);
+}
+
+@media (min-aspect-ratio: 3/4) {
+  .hero-far {
+    bottom: -3.5rem;
+  }
+
+  /* the railing sits low so the temple shows over it; the leaves frame the sides */
+  .hero-near {
+    bottom: -4rem;
+  }
+
+  .hero-near img {
+    mask-image: none;
+  }
+}
+
+.puja-front {
+  margin-top: -6.5rem;
+  pointer-events: none;
+  position: relative;
+  z-index: 10;
+}
+
+.puja-stage {
+  margin-left: -10vw;
+  position: relative;
+  width: 120vw;
+}
+
+.puja-floor {
+  display: block;
+  filter: drop-shadow(0 10px 10px rgba(62, 35, 10, 0.3));
+  mask-image: linear-gradient(to bottom, #000 74%, transparent);
+  width: 100%;
+}
+
+/* the couple: feet on the same floor line as the kalash and the samai (75% down the floor art) */
+.hero-couple {
+  bottom: 25%;
+  height: clamp(9.5rem, 23svh, 15rem);
+  left: 61%;
+  position: absolute;
+  translate: -50% 0;
+}
+
+.hero-couple img {
+  filter: drop-shadow(0 6px 6px rgba(62, 35, 10, 0.25));
+  height: 100%;
+  position: relative;
+  width: auto;
+}
+
+.hero-couple::before {
+  background: radial-gradient(closest-side, rgba(50, 28, 8, 0.5), rgba(50, 28, 8, 0.2) 60%, transparent);
+  bottom: -0.6rem;
+  content: "";
+  height: 1.5rem;
+  left: -8%;
+  position: absolute;
+  right: -8%;
+}
+
+@media (min-width: 640px) {
+  .puja-front {
+    margin-top: -10rem;
+  }
+
+  .puja-stage {
+    margin: 0 auto;
+    width: min(100%, 64rem);
+  }
+
+  .hero-couple {
+    height: clamp(9rem, 24svh, 16rem);
+  }
+
+  .puja-floor {
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+      linear-gradient(to bottom, #000 74%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+.font-script {
+  font-family: "Pinyon Script", "Snell Roundhand", cursive;
+}
+
+/* the ending: a painted border of elephants, vines and a lotus. On phones it sits under the words,
+   on wide screens the words sit inside it */
+.footer-scene {
+  padding-top: 4rem;
+}
+
+.footer-border {
+  display: block;
+  margin-top: 1rem;
+  pointer-events: none;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .footer-scene {
+    --art-h: calc(min(100vw, 90rem) * 0.5407); /* the art is 1400 x 757 */
+    isolation: isolate;
+    min-height: calc(var(--art-h) + 3rem);
+    padding-top: calc(var(--art-h) * 0.1);
+  }
+
+  .footer-border {
+    bottom: 3rem;
+    left: 50%;
+    margin: 0;
+    position: absolute;
+    translate: -50% 0;
+    width: min(100%, 90rem);
+    z-index: -1;
+  }
+
+  .footer-credit {
+    bottom: 0;
+    left: 0;
+    position: absolute;
+    right: 0;
+  }
+}
+
+.footer-credit {
+  background: #5c1022;
+  color: #ffe8d1;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  gap: 0.35rem 1.25rem;
+  justify-content: center;
+  padding: 0.9rem 1rem 1.1rem;
+}
+
+/* hero pieces wait off to their own side and come together once the curtains part.
+   Only translate, scale and opacity move, so it stays smooth on phones */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .enter,
+  .puja-front .enter {
+    transition:
+      translate 1.3s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--delay) * 0.4),
+      scale 1.1s cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--delay) * 0.4),
+      opacity 0.9s ease calc(var(--delay) * 0.4);
+  }
+
+  .hero:not(.is-in) .enter,
+  .puja-front:not(.is-in) .enter {
+    opacity: 0;
+    scale: var(--size, 1);
+    translate: var(--from);
+  }
+}
+
+/* the hero's corner curtains stand off the page: a tight shadow for the edge, a wide one for depth */
+.curtain-depth {
+  filter: drop-shadow(0 6px 5px rgba(45, 8, 14, 0.45)) drop-shadow(0 22px 22px rgba(45, 8, 14, 0.35));
+}
+
+/* scratch heart: the date sits on an ivory heart, red foil on top of it */
+.scratch {
+  text-align: center;
+}
+
+.scratch-heart {
+  aspect-ratio: 100 / 90;
+  margin: 0 auto;
+  position: relative;
+  width: min(84vw, 22rem);
+}
+
+.scratch-card,
+.scratch-foil {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.scratch-heart::before {
+  background: radial-gradient(closest-side, rgba(190, 25, 55, 0.28), transparent);
+  content: "";
+  inset: -14%;
+  pointer-events: none; /* the glow reaches over the button below */
+  position: absolute;
+}
+
+.scratch-card {
+  filter: drop-shadow(0 16px 18px rgba(99, 7, 26, 0.28));
+}
+
+.scratch-date {
+  color: #7c1f32;
+  display: flex;
+  flex-direction: column;
+  inset: 0 0 12% 0;
+  justify-content: center;
+  position: absolute;
+}
+
+.scratch-weekday,
+.scratch-year {
+  color: #92774f;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.scratch-day {
+  font-family: "Pinyon Script", cursive;
+  font-size: clamp(2.3rem, 11vw, 3.1rem);
+  line-height: 1.35;
+}
+
+.scratch-foil {
+  cursor: grab;
+  filter: drop-shadow(0 10px 14px rgba(99, 7, 26, 0.35));
+  touch-action: none; /* a finger on the heart scratches, it does not scroll the page */
+  transition: opacity 0.8s ease;
+}
+
+.is-revealed .scratch-foil {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-revealed .scratch-heart {
+  animation: heart-beat 0.9s ease 2;
+}
+
+.scratch-skip {
+  color: #92774f;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  margin-top: 1.25rem;
+  padding: 0.6rem 1rem;
+  text-decoration: underline;
+  text-transform: uppercase;
+  text-underline-offset: 4px;
+}
+
+/* four-point stars */
+.twinkle,
+.spark {
+  background: linear-gradient(135deg, #fff3c4, #d9a521);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  height: 12px;
+  pointer-events: none;
+  position: absolute;
+  width: 12px;
+}
+
+.twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+  opacity: 0;
+}
+
+.spark {
+  animation: spark 1.6s ease-out forwards;
+  height: 16px;
+  margin: -8px;
+  width: 16px;
+}
+
+/* red and pink among the gold, so the burst shows on ivory too */
+.spark:nth-of-type(3n) {
+  background: linear-gradient(135deg, #f0607a, #a5122c);
+}
+
+.spark:nth-of-type(4n) {
+  height: 10px;
+  width: 10px;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 1;
+    scale: 1.35;
+  }
+}
+
+@keyframes spark {
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 0.4;
+    translate: var(--dx) var(--dy);
+  }
+}
+
+@keyframes heart-beat {
+  30% {
+    scale: 1.06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle,
+  .is-revealed .scratch-heart {
+    animation: none;
+  }
+}
+
+/* main event: elephants under the card on small screens, flanking it on wide ones */
+.royal {
+  position: relative;
+}
+
+.royal-card {
+  position: relative;
+}
+
+.royal-glow {
+  animation: royal-glow 3.6s ease-in-out infinite;
+  background: radial-gradient(closest-side, rgba(233, 184, 72, 0.5), transparent);
+  inset: -4rem -2rem;
+  position: absolute;
+}
+
+.royal-pair {
+  display: flex;
+  justify-content: space-between;
+  margin: -3.5rem -0.75rem 0;
+  pointer-events: none;
+  position: relative;
+}
+
+.royal-elephant {
+  display: block;
+  width: min(50%, 16rem);
+}
+
+.royal-elephant img {
+  animation: royal-sway 3.2s ease-in-out infinite alternate;
+  display: block;
+  filter: drop-shadow(0 12px 10px rgba(62, 35, 10, 0.3));
+  transform-origin: 40% 100%;
+  width: 100%;
+}
+
+.royal-right {
+  transform: scaleX(-1); /* mirror image, so the two face each other */
+}
+
+.royal-petals {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+}
+
+.royal-petals span {
+  animation: royal-petal linear infinite;
+  animation-play-state: paused;
+  background: var(--petal);
+  border-radius: 80% 0 80% 0;
+  height: 11px;
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  width: 9px;
+}
+
+.royal.is-in .royal-petals span {
+  animation-play-state: running;
+}
+
+@media (min-width: 1024px) {
+  .royal-pair {
+    bottom: 0;
+    inset-inline: -2.5rem;
+    margin: 0;
+    position: absolute;
+  }
+
+  .royal-elephant {
+    width: 20rem;
+  }
+}
+
+@keyframes royal-sway {
+  to {
+    rotate: -1.6deg;
+  }
+}
+
+@keyframes royal-glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes royal-petal {
+  0% {
+    opacity: 0;
+    rotate: 0deg;
+    top: 5%;
+  }
+
+  12%,
+  80% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    rotate: 420deg;
+    top: 98%;
+    translate: 2.5rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .royal-elephant {
+    transition:
+      translate 1.8s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 1.2s ease;
+  }
+
+  .royal:not(.is-in) .royal-elephant {
+    opacity: 0;
+  }
+
+  .royal:not(.is-in) .royal-left {
+    translate: -70% 0;
+  }
+
+  .royal:not(.is-in) .royal-right {
+    translate: 70% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-petals {
+    display: none;
+  }
+
+  .royal-glow,
+  .royal-elephant img {
+    animation: none;
+  }
+}
+
+/* petals at three depths, above the page but under the music button and the curtain */
+.depth-petals {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 40;
+}
+
+.petal-layer {
+  inset: 0;
+  position: absolute;
+}
+
+.petal-layer span {
+  animation: petal-drift linear infinite;
+  background: var(--petal);
+  border-radius: 80% 0 80% 0;
+  position: absolute;
+  top: -10vh;
+}
+
+/* nearer layers sway further as the page scrolls; sin() keeps them from ever leaving the screen */
+.petal-far {
+  opacity: 0.55;
+  translate: 0 calc(sin(var(--scrolled, 0) * 0.08deg) * -1rem);
+}
+
+.petal-mid {
+  opacity: 0.8;
+  translate: 0 calc(sin(var(--scrolled, 0) * 0.1deg) * -2.5rem);
+}
+
+.petal-near {
+  filter: blur(2.5px);
+  opacity: 0.65;
+  translate: 0 calc(sin(var(--scrolled, 0) * 0.12deg) * -5rem);
+}
+
+@keyframes petal-drift {
+  0% {
+    rotate: 0deg;
+    transform: translate3d(0, 0, 0) rotateY(0deg);
+  }
+
+  50% {
+    transform: translate3d(3rem, 60vh, 0) rotateY(180deg);
+  }
+
+  100% {
+    rotate: 360deg;
+    transform: translate3d(-1rem, 120vh, 0) rotateY(360deg);
+  }
+}
+
+.tilt {
+  transition: transform 0.35s ease-out;
+}
+
+/* cards and photos swing up into place as they scroll in (where the browser supports it) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tilt-in {
+      animation: swing-in linear both;
+      animation-range: entry 0% entry 70%;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes swing-in {
+  from {
+    opacity: 0.35;
+    transform: perspective(900px) translateY(2.5rem) rotateX(24deg) scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .depth-petals {
+    display: none;
+  }
+}
+
+/* countdown */
+.countdown {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.countdown-box {
+  background: linear-gradient(to bottom, #8c2138, #5e1424);
+  border: 1px solid #d6b56e;
+  border-radius: 0.9rem;
+  box-shadow: 0 8px 14px rgba(62, 23, 32, 0.22);
+  color: #fbe7b5;
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem 0 0.45rem;
+  width: 4.1rem;
+}
+
+.countdown-value {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.countdown-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* popup after the scratch */
+.invite {
+  background: transparent;
+  max-height: calc(100dvh - 2rem);
+  max-width: min(92vw, 26rem);
+  overflow: visible;
+  padding: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.invite::backdrop {
+  backdrop-filter: blur(4px);
+  background: rgba(45, 8, 16, 0.72);
+}
+
+.invite[open] .invite-card {
+  animation: invite-in 0.6s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.invite-card {
+  background: url("./Images/art/paper.webp") center / cover, #fbf2df;
+  border: 2px solid #c9962e;
+  border-radius: 1.5rem;
+  box-shadow: inset 0 0 0 5px #fbf2df, inset 0 0 0 6px #d6b56e, 0 24px 50px rgba(0, 0, 0, 0.4);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 1.75rem 1.25rem 1.5rem;
+  position: relative;
+}
+
+.invite-close {
+  border: 1px solid #d6b56e;
+  border-radius: 999px;
+  color: #7c1f32;
+  padding: 0.55rem;
+  position: absolute;
+  right: 0.85rem;
+  top: 0.85rem;
+}
+
+.invite-button {
+  align-items: center;
+  border: 1px solid #7c1f32;
+  border-radius: 999px;
+  color: #7c1f32;
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 500;
+  gap: 0.5rem;
+  justify-content: center;
+  padding: 0.7rem 1.25rem;
+}
+
+.invite-button-solid {
+  background: #7c1f32;
+  color: #f8f6f0;
+}
+
+.invite-confetti {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 1;
+}
+
+.invite-confetti span {
+  animation: confetti-fall linear forwards;
+  height: 13px;
+  position: absolute;
+  top: -5vh;
+  width: 8px;
+}
+
+@keyframes invite-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(3rem) rotateX(28deg) scale(0.86);
+  }
+}
+
+@keyframes confetti-fall {
+  to {
+    rotate: 600deg;
+    top: 105vh;
+    translate: 2rem 0;
+  }
+}
+
+/* baraat journey card */
+.baraat {
+  background: linear-gradient(to bottom, #fffdf8, #fbf1de);
+  border: 1px solid #e3cd9c;
+  border-radius: 1.75rem;
+  box-shadow: 0 18px 30px rgba(62, 23, 32, 0.14);
+  padding: 2rem 1.5rem 2.25rem;
+  position: relative;
+  text-align: center;
+}
+
+.baraat::before,
+.baraat::after {
+  border: 1px solid #c9962e;
+  content: "";
+  height: 1.75rem;
+  position: absolute;
+  width: 1.75rem;
+}
+
+.baraat::before {
+  border-width: 1px 0 0 1px;
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+.baraat::after {
+  border-width: 0 1px 1px 0;
+  bottom: 0.75rem;
+  right: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite[open] .invite-card {
+    animation: none;
+  }
+
+  .invite-confetti {
+    display: none;
+  }
+}
+
+/* opening card: each half fills its side of the screen and slides off it */
+.card-cover {
+  --card-w: min(94vw, 92svh * 0.55); /* the art is 0.55 wide for 1 tall */
+  --seal: calc(var(--card-w) * 0.34);
+  cursor: pointer;
+  inset: 0;
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+  z-index: 70;
+}
+
+.card-cover.is-open {
+  pointer-events: none;
+}
+
+.card-door img,
+.card-seal,
+.card-hint {
+  opacity: 0;
+}
+
+.card-cover.is-ready .card-door img,
+.card-cover.is-ready .card-hint {
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+.card-cover.is-ready.is-closed .card-seal {
+  opacity: 1;
+}
+
+.card-door {
+  bottom: 0;
+  position: absolute;
+  top: 0;
+  transition: translate 1.3s cubic-bezier(0.65, 0, 0.25, 1) 0.15s;
+  width: 50%;
+}
+
+.card-door-left {
+  background: radial-gradient(circle at 100% 45%, #7a1a2e, #2d0810 80vmax);
+  left: 0;
+}
+
+.card-door-right {
+  background: radial-gradient(circle at 0% 45%, #7a1a2e, #2d0810 80vmax);
+  right: 0;
+}
+
+.card-door img {
+  filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.45));
+  height: calc(var(--card-w) / 0.55);
+  max-width: none;
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.card-door-left img {
+  right: 0;
+}
+
+.card-door-right img {
+  left: 0;
+}
+
+/* desktop and landscape: the wide card fills the screen edge to edge */
+@media (min-aspect-ratio: 1/1) {
+  .card-cover {
+    --seal: calc(min(100svh, 100vw * 0.5625) * 0.25);
+  }
+
+  .card-door-left,
+  .card-door-right {
+    background: #600e17; /* the card's own edge colour, for any band left over */
+  }
+
+  .card-door img {
+    filter: none;
+    height: 100%;
+    object-fit: contain;
+    top: 0;
+    translate: none;
+    width: 100%;
+  }
+
+  .card-door-left img {
+    object-position: right center;
+  }
+
+  .card-door-right img {
+    object-position: left center;
+  }
+}
+
+.card-cover.is-open .card-door-left {
+  translate: -102% 0;
+}
+
+.card-cover.is-open .card-door-right {
+  translate: 102% 0;
+}
+
+.card-seal {
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transition:
+    opacity 0.35s ease,
+    scale 0.35s ease;
+  translate: -50% -50%;
+  width: var(--seal);
+}
+
+.card-seal img {
+  display: block;
+  width: 100%;
+}
+
+.card-monogram {
+  align-items: center;
+  color: #6b1426;
+  display: flex;
+  font-family: "Pinyon Script", cursive;
+  font-size: calc(var(--seal) * 0.22);
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}
+
+.card-hint {
+  animation: card-hint 1.8s ease-in-out infinite;
+  color: #f6dc9a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  left: 0;
+  letter-spacing: 0.3em;
+  position: absolute;
+  right: 0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  text-transform: uppercase;
+  top: calc(50% + var(--seal) * 0.8);
+}
+
+.card-cover.is-open .card-seal {
+  opacity: 0;
+  scale: 1.3;
+}
+
+.card-cover.is-open .card-hint {
+  display: none;
+}
+
+@keyframes card-hint {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-door,
+  .card-seal {
+    transition: none;
+  }
+
+  .card-hint {
+    animation: none;
+  }
+}
+
+/* the decorated car drives into the top of the baraat card */
+.baraat-car {
+  display: block;
+  margin: 0 auto;
+  width: min(80%, 17rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .baraat-car {
+    transition:
+      translate 1.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.8s ease;
+  }
+
+  .baraat:not(.is-driving) .baraat-car {
+    opacity: 0;
+    translate: -45% 0;
+  }
+}
+
+/* our story: the couple in a temple arch */
+.story-arch {
+  aspect-ratio: 3 / 4;
+  background: #fbf2df;
+  border: 2px solid #c9962e;
+  border-radius: 999px 999px 1.25rem 1.25rem;
+  box-shadow: 0 22px 40px rgba(62, 23, 32, 0.2);
+  padding: 7px;
+}
+
+.story-arch img {
+  border-radius: 999px 999px 0.9rem 0.9rem;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* cake moments: photos cross-fade under a caption, in a double gold frame */
+.celebration {
+  margin: 0 auto;
+  max-width: 40rem;
+}
+
+.celebration-frame {
+  aspect-ratio: 3 / 2;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  background: #fdfbf6;
+  border: 5px solid #fdfbf6;
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 1px #d6b56e, 0 0 0 9px #fbf2df, 0 0 0 10px #c9962e, 0 24px 40px rgba(62, 23, 32, 0.2);
+  overflow: hidden;
+  position: relative;
+}
+
+.celebration-frame img {
+  -webkit-user-drag: none;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  opacity: 0;
+  position: absolute;
+  scale: 1.06;
+  transition:
+    opacity 0.8s ease,
+    scale 4s ease-out;
+  width: 100%;
+}
+
+.celebration-frame img.is-shown {
+  opacity: 1;
+  scale: 1;
+}
+
+.celebration-caption {
+  backdrop-filter: blur(6px);
+  background: rgba(62, 23, 32, 0.68);
+  bottom: 0;
+  color: #f8f6f0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(1rem, 3.8vw, 1.6rem);
+  font-weight: 600;
+  left: 0;
+  line-height: 1.2;
+  padding: 0.55rem 1rem;
+  position: absolute;
+  right: 0;
+  text-align: center;
+}
+
+.celebration-dot {
+  background: #d6c3a0;
+  border-radius: 999px;
+  height: 8px;
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+  width: 8px;
+}
+
+.celebration-dot.is-shown {
+  background: #7c1f32;
+  width: 24px;
+}

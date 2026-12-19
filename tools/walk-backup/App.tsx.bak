@@ -1,0 +1,399 @@
+import { useEffect, useState, useRef, type CSSProperties, type ReactNode } from "react";
+import { Calendar, Clock, Heart, MapPin, Volume2, VolumeX } from "lucide-react";
+
+import weddingMusic from "./music/wedding-reel.mp3";
+
+// ✅ Import Local Images
+import WSP04740 from "./Images/optimized/WSP04740.webp";
+import WSP04824 from "./Images/optimized/WSP04824.webp";
+import WSP04836 from "./Images/optimized/WSP04836.webp";
+import WSP04846 from "./Images/optimized/WSP04846.webp";
+import WSP04856 from "./Images/optimized/WSP04856.webp";
+import WSP04872 from "./Images/optimized/WSP04872.webp";
+import WSP04873 from "./Images/optimized/WSP04873.webp";
+import WSP04859 from "./Images/optimized/WSP04859.webp";
+import WSP04948 from "./Images/optimized/WSP04948.webp";
+import WSP04091 from "./Images/optimized/WSP04091.webp";
+import FamilyCelebration1 from "./Images/optimized/family_celebration_1.webp";
+import FamilyCelebration2 from "./Images/optimized/family_celebration_2.webp";
+import ReceptionFamily1 from "./Images/optimized/reception_family_1.webp";
+import ReceptionFamily2 from "./Images/optimized/reception_family_2.webp";
+import MandapWalk from "./MandapWalk";
+import CurtainCorner from "./Images/art/curtain-corner.webp";
+import Bells from "./Images/art/bells.webp";
+import Ganesha from "./Images/art/ganesha.webp";
+import Flower from "./Images/art/flower.webp";
+import WaveTrim from "./Images/art/wave-trim.webp";
+import CoupleCollage from "./CoupleCollage";
+import OpeningCurtain from "./OpeningCurtain";
+import PhotoStack from "./PhotoStack";
+import FoliageA from "./Images/art/foliage-a.webp";
+import FoliageB from "./Images/art/foliage-b.webp";
+import HeroGround from "./Images/art/hero-ground.webp";
+
+const WEDDING_DATE = new Date("2027-01-25T16:00:00+05:30");
+const WEDDING_DATE_LABEL = WEDDING_DATE.toLocaleDateString("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+});
+
+const EVENTS: {
+  title: string;
+  date: string;
+  time?: string;
+  venue: ReactNode;
+}[] = [
+  {
+    title: "Khata Matkor",
+    date: "Saturday, Jan 23, 2027",
+    venue: (
+      <>
+        Malahi Mishrawilliya <br />
+        Near High School <br />
+        East Champaran, Bihar
+      </>
+    ),
+  },
+  {
+    title: "Hanuman Aradhana",
+    date: "Saturday, Jan 23, 2027",
+    venue: (
+      <>
+        Malahi Mishrawilliya <br />
+        Near High School <br />
+        East Champaran, Bihar
+      </>
+    ),
+  },
+  {
+    title: "Wedding Ceremony",
+    date: WEDDING_DATE_LABEL,
+    time: "4:00 PM - 6:00 PM",
+    venue: (
+      <a
+        href="https://share.google/CIedYAS3L6EJvAA1A"
+        target="_blank"
+        rel="noreferrer"
+        className="underline decoration-[#C9962E] underline-offset-4 hover:text-[#7C1F32]"
+      >
+        The Mathura Palace, Tatanagar, Jharkhand
+      </a>
+    ),
+  },
+  {
+    title: "Reception",
+    date: "Friday, Jan 29, 2027",
+    time: "5:00 PM - 11:00 PM",
+    venue: (
+      <>
+        Malahi Mishrwalliya <br />
+        Near High School <br />
+        East Champaran, Bihar
+      </>
+    ),
+  },
+];
+
+function EventCard({ event }: { event: (typeof EVENTS)[number] }) {
+  return (
+    // wrapper sets the width, so the card's % padding is measured against the card itself
+    <div className="mx-auto w-full max-w-[22rem]">
+    <article className="ganesha-card flex flex-col items-center justify-center px-[12%] pb-[24%] pt-[52%] text-center">
+      <h3 className="font-serif text-[1.7rem] leading-tight text-[#7C1F32] sm:text-3xl">{event.title}</h3>
+      <div aria-hidden="true" className="my-3 flex items-center gap-2 text-[#C9962E]">
+        <span className="h-px w-8 bg-current" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-current" />
+        <span className="h-px w-8 bg-current" />
+      </div>
+      <div className="space-y-2.5 text-[0.95rem] leading-snug text-[#653C35]">
+        <p className="flex items-center justify-center gap-2">
+          <Calendar className="h-4 w-4 shrink-0 text-[#A4824F]" />
+          {event.date}
+        </p>
+        {event.time && (
+          <p className="flex items-center justify-center gap-2">
+            <Clock className="h-4 w-4 shrink-0 text-[#A4824F]" />
+            {event.time}
+          </p>
+        )}
+        <div className="flex flex-col items-center gap-1">
+          <MapPin className="h-4 w-4 text-[#A4824F]" />
+          <span>{event.venue}</span>
+        </div>
+      </div>
+    </article>
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <div className="relative text-center">
+      <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-[#92774F]">{eyebrow}</p>
+      <h2 className="font-serif text-4xl text-[#7C1F32] sm:text-5xl md:text-6xl">{title}</h2>
+    </div>
+  );
+}
+
+function App() {
+    // 🎵 Music
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false); // the hero assembles when the walk reaches it
+  const heroRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => entry.isIntersecting && setHasEntered(true), {
+      rootMargin: "0px 0px -35% 0px",
+    });
+    watcher.observe(heroRef.current!);
+    return () => watcher.disconnect();
+  }, []);
+
+  const startMusic = () => {
+    audioRef.current
+      ?.play()
+      .then(() => setIsPlaying(true))
+      .catch(() => {});
+  };
+
+  const toggleMusic = () => {
+    if (!audioRef.current) return;
+
+    if (isPlaying) {
+      audioRef.current.pause();
+    } else {
+      audioRef.current.play();
+    }
+
+    setIsPlaying(!isPlaying);
+  };
+
+  // ✅ Local Engagement Photos
+  const engagementPhotos = [
+    {
+      id: 1,
+      url: WSP04740,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 2,
+      url: WSP04836,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 3,
+      url: WSP04846,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 4,
+      url: WSP04872,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 5,
+      url: WSP04859,
+      position: "center 25%",
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 6,
+      url: FamilyCelebration1,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 7,
+      url: FamilyCelebration2,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 8,
+      url: WSP04948,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 9,
+      url: WSP04873,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 10,
+      url: WSP04856,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 11,
+      url: WSP04091,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 12,
+      url: ReceptionFamily1,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 13,
+      url: ReceptionFamily2,
+      alt: "#KhusiKiJit",
+    },
+    {
+      id: 14,
+      url: WSP04824,
+      alt: "#KhusiKiJit",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen overflow-x-clip text-[#3E1720]">
+      {/* Music */}
+      <audio ref={audioRef} loop preload="none">
+        <source src={weddingMusic} type="audio/mp3" />
+      </audio>
+
+      <OpeningCurtain onOpen={startMusic} />
+
+      <button
+        onClick={toggleMusic}
+        type="button"
+        aria-label={isPlaying ? "Pause music" : "Play music"}
+        className="fixed bottom-4 right-4 z-50 inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full sm:bottom-auto sm:right-5 sm:top-5 border border-[#D6B56E] bg-[#F8F6F0]/95 text-sm sm:px-4 font-medium text-[#7C1F32] shadow-lg backdrop-blur transition hover:bg-white"
+      >
+        {isPlaying ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        <span className="hidden sm:inline">{isPlaying ? "Music On" : "Play Music"}</span>
+      </button>
+
+      <div className="relative">
+        <MandapWalk date={WEDDING_DATE_LABEL} />
+
+        <section ref={heroRef} className={`hero relative isolate overflow-hidden px-6 pb-12 pt-[42vw] text-[#3E1720] sm:pt-48 lg:pb-16 ${hasEntered ? "is-in" : ""}`}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <img src={Bells} alt="" style={{ "--from": "0 -100%", "--delay": "0.35s" } as CSSProperties} className="enter bell-swing absolute left-[2vw] top-0 w-[22vw] max-w-[16rem] lg:left-[7vw]" />
+            <img src={Bells} alt="" style={{ "--from": "0 -100%", "--delay": "0.45s" } as CSSProperties} className="enter bell-swing absolute right-[2vw] top-0 w-[22vw] max-w-[16rem] -scale-x-100 lg:right-[7vw] [animation-delay:-2s]" />
+            <img src={CurtainCorner} alt="" style={{ "--from": "-90% -20%", "--delay": "0s" } as CSSProperties} className="enter absolute left-0 top-0 w-[40vw] max-w-[34rem] curtain-depth" />
+            <img src={CurtainCorner} alt="" style={{ "--from": "90% -20%", "--delay": "0s" } as CSSProperties} className="enter absolute right-0 top-0 w-[40vw] max-w-[34rem] -scale-x-100 curtain-depth" />
+            <img src={Flower} alt="" style={{ "--from": "-100% 0", "--delay": "0.65s" } as CSSProperties} className="enter absolute left-0 top-[38%] hidden w-56 lg:block" />
+          </div>
+          <img
+            src={Ganesha}
+            alt="Lord Ganesha"
+            style={{ "--from": "0 -60%", "--delay": "0.15s", "--size": 0.6 } as CSSProperties}
+            className="enter absolute left-1/2 top-[3vw] z-10 w-[15vw] max-w-[7rem] -translate-x-1/2 sm:top-6"
+          />
+          <div className="relative z-10 mx-auto max-w-xl text-center">
+            <p style={{ "--from": "0 1.5rem", "--delay": "0.25s" } as CSSProperties} className="enter font-serif text-lg text-[#806C50] md:text-xl">ॐ श्री गणेशाय नमः || ॐ हं हनुमते नमः</p>
+            <div style={{ "--from": "0 0", "--delay": "0.45s", "--size": 0.2 } as CSSProperties} className="enter mt-4 flex items-center justify-center gap-3">
+              <span className="h-px w-12 bg-[#B99A63]" />
+              <Heart className="h-5 w-5 text-[#A4824F]" fill="currentColor" />
+              <span className="h-px w-12 bg-[#B99A63]" />
+            </div>
+            <p style={{ "--from": "0 1.5rem", "--delay": "0.5s" } as CSSProperties} className="enter mb-3 mt-8 text-xs font-medium uppercase tracking-[0.22em] text-[#A65F65]">Together with their families</p>
+            <h1 className="font-serif text-6xl leading-[0.82] text-[#7C1F32] sm:text-7xl md:text-8xl">
+              <span style={{ "--from": "-45vw 0", "--delay": "0.6s" } as CSSProperties} className="enter block">Jitesh</span>
+              <span style={{ "--from": "0 0", "--delay": "1.15s", "--size": 0 } as CSSProperties} className="enter block py-3 text-4xl text-[#A4824F] sm:text-5xl">&</span>
+              <span style={{ "--from": "45vw 0", "--delay": "0.6s" } as CSSProperties} className="enter block">Khushbu</span>
+            </h1>
+            <p style={{ "--from": "0 1.5rem", "--delay": "1.05s" } as CSSProperties} className="enter mx-auto mt-8 max-w-md text-base leading-relaxed text-[#6E3A2D] md:text-lg">
+              Request the honour of your presence as they begin their forever together.
+            </p>
+          </div>
+          <img
+            src={HeroGround}
+            alt=""
+            aria-hidden="true"
+            style={{ "--from": "0 60%", "--delay": "0.45s" } as CSSProperties}
+            className="enter hero-ground relative -mb-6 mt-2 block w-[120vw] max-w-none -translate-x-[calc(1.5rem+8.8vw)] sm:mx-auto sm:mt-6 sm:w-full sm:max-w-5xl sm:translate-x-0"
+          />
+        </section>
+
+        {/* Wedding Events, on a gold damask that fades in at the heading and out after the Baraat card */}
+        <section className="relative isolate px-4 pb-28 pt-12 sm:px-6 sm:pb-36 sm:pt-14">
+            <div aria-hidden="true" className="damask-bg" />
+            <SectionHeading eyebrow="Save the dates" title="Wedding Events" />
+
+            <div className="relative mx-auto mt-8 grid max-w-4xl gap-8 sm:grid-cols-2">
+              {EVENTS.map((event) => (
+                <EventCard key={event.title} event={event} />
+              ))}
+
+              {/* wide frame on desktop: start and destination sit either side of Ganesha */}
+              {/* wrapper sets the width, so the card's % padding is measured against the card itself */}
+              <div className="mx-auto w-full max-w-[22rem] sm:col-span-2 lg:max-w-none">
+              <div className="ganesha-card ganesha-card-wide grid content-center gap-3 px-[12%] pb-[26%] pt-[51%] text-center lg:grid-cols-[1fr_24%_1fr] lg:grid-rows-[40%_1fr_auto_auto_1fr] lg:content-stretch lg:gap-x-4 lg:gap-y-0 lg:px-[15%] lg:pb-[10%] lg:pt-[7%]">
+                <div className="lg:col-span-3 lg:row-start-3">
+                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#92774F]">Baraat Journey</p>
+                  <h3 className="mt-1 font-serif text-2xl leading-tight text-[#7C1F32] lg:text-3xl">East Champaran to The Mathura Palace</h3>
+                </div>
+                <div className="lg:col-start-1 lg:row-start-1 lg:self-center">
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#92774F]">Baraat starts from</p>
+                  <p className="mt-1 font-serif text-lg leading-snug text-[#7C1F32] lg:text-xl">Malahi Mishrawilliya, East Champaran</p>
+                </div>
+                <div className="lg:col-start-3 lg:row-start-1 lg:self-center">
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-[#92774F]">Destination</p>
+                  <p className="mt-1 font-serif text-lg leading-snug text-[#7C1F32] lg:text-xl">The Mathura Palace, Tatanagar, Jharkhand</p>
+                </div>
+                <a
+                  href="https://www.google.com/maps/dir/?api=1&origin=Malahi+Mishrawilliya%2C+East+Champaran%2C+Bihar&destination=The+Mathura+Palace%2C+Tatanagar%2C+Jharkhand"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 justify-self-center rounded-full border border-[#A65F65] bg-[#7C1F32] px-6 py-2.5 text-sm font-medium text-[#F8F6F0] shadow-[0_8px_16px_rgba(62,23,32,0.18)] transition hover:bg-[#9A2638] lg:col-span-3 lg:row-start-4 lg:mt-4"
+                >
+                  <MapPin className="h-4 w-4 text-[#D6B56E]" />
+                  View Route
+                </a>
+              </div>
+              </div>
+            </div>
+        </section>
+
+        {/* Couple collage */}
+        <section className="relative overflow-hidden px-3 py-10 sm:py-14">
+          <img src={FoliageA} alt="" aria-hidden="true" className="foliage left-0 top-0" />
+          <CoupleCollage date={WEDDING_DATE_LABEL} />
+        </section>
+
+        {/* Photo Gallery */}
+        <section className="relative overflow-hidden px-6 pb-[18vw] pt-10 sm:pt-14 lg:pb-44">
+          <img src={FoliageB} alt="" aria-hidden="true" className="foliage right-0 top-0 -scale-x-100" />
+          <div className="relative mx-auto max-w-6xl">
+            <SectionHeading eyebrow="Captured in love" title="Engagement Glimpses" />
+            <div className="mb-8" />
+
+            <PhotoStack photos={engagementPhotos} />
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="footer-curtain relative isolate px-6 pb-24 text-center text-[#F8F6F0] sm:pb-[max(6.5rem,8vw)]">
+          <img src={WaveTrim} alt="" aria-hidden="true" className="pointer-events-none absolute left-0 top-0 w-full" />
+          <div className="relative z-10">
+            <div aria-hidden="true" className="mb-5 flex items-center justify-center gap-3 text-[#D6B56E]">
+              <span className="h-px w-16 bg-[#D6B56E]/70" />
+              <span className="h-3 w-3 rotate-45 border border-[#D6B56E]" />
+              <span className="h-px w-16 bg-[#D6B56E]/70" />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D6B56E]">With love</p>
+            <p className="mt-3 font-serif text-3xl text-[#F8F6F0] sm:text-4xl">We can&apos;t wait to celebrate with you</p>
+            <p className="mt-4 text-sm text-[#FFE8D1]">
+              Designed with <span aria-label="love" className="text-[#E58A9B]">♥</span> by{" "}
+              <a href="https://aaiyeji.in" target="_blank" rel="noreferrer" className="font-semibold text-[#D6B56E] hover:underline">
+                aaiyeji.in
+              </a>
+            </p>
+            <a
+              href="tel:+919145962966"
+              className="mt-5 inline-flex rounded-full border border-[#D6B56E]/60 px-5 py-2.5 text-sm font-medium text-[#D6B56E] transition hover:bg-[#D6B56E]/10"
+            >
+              Call +91 91459 62966
+            </a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+export default App;

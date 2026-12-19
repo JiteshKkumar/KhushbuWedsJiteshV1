@@ -1,0 +1,86 @@
+import { useEffect, useRef } from "react";
+import Background from "./Images/art/walk-bg.webp";
+import FlowerArch from "./Images/art/walk-arch-flower.webp";
+import StoneArch from "./Images/art/walk-arch-stone.webp";
+import Mandap from "./Images/art/walk-mandap.webp";
+
+// Scrolling walks the camera down the aisle. A layer at depth d is drawn at 1 / (d - camera),
+// so near things grow fast and slide past while far things barely move.
+const END = 2.6; // how far the camera travels
+const LAYERS = [
+  { src: Mandap, depth: 3.6, className: "walk-mandap" },
+  { src: StoneArch, depth: 2.05, className: "walk-arch" },
+  { src: FlowerArch, depth: 1.05, className: "walk-arch" },
+];
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+export default function MandapWalk({ date }: { date: string }) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current!;
+    const layers = [...root.querySelectorAll<HTMLElement>("[data-depth]")];
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let shown = still ? 1 : -1;
+    let frame = 0;
+
+    const tick = () => {
+      const { top, height } = root.getBoundingClientRect();
+      const target = still ? 1 : clamp(-top / (height - window.innerHeight));
+      // ease towards the scroll position so a jumpy thumb still looks like walking
+      const next = shown < 0 || Math.abs(target - shown) < 0.0005 ? target : shown + (target - shown) * 0.12;
+      if (next !== shown || still) {
+        shown = next;
+        const camera = shown * END;
+        for (const layer of layers) {
+          const distance = Number(layer.dataset.depth) - camera;
+          const scale = distance > 0.05 ? 1 / distance : 20;
+          const opacity = clamp((3.2 - scale) / 0.5); // solid until it has passed, then gone
+          layer.style.transform = `scale(${scale})`;
+          layer.style.opacity = String(opacity);
+          layer.style.visibility = opacity ? "visible" : "hidden";
+        }
+        root.style.setProperty("--walk", String(shown));
+        root.style.setProperty("--names", String(clamp((shown - 0.78) / 0.18)));
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    // only animate while the walk is on screen
+    const watcher = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+    });
+    watcher.observe(root);
+    return () => {
+      watcher.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <section ref={rootRef} className="walk" aria-label="Walk to the mandap">
+      <div className="walk-stage">
+        <img src={Background} alt="" className="walk-bg" />
+        {LAYERS.map((layer) => (
+          <img key={layer.src} src={layer.src} alt="" data-depth={layer.depth} className={`walk-layer ${layer.className}`} />
+        ))}
+        <div className="walk-names">
+          <p className="font-script walk-name">Jitesh</p>
+          <p className="walk-heart">&#10084;&#65038;</p>
+          <p className="font-script walk-name">Khushbu</p>
+          <p className="walk-date">{date.replace(", ", ",\n")}</p>
+        </div>
+        <p className="walk-hint">Scroll to walk in</p>
+        <button
+          type="button"
+          className="walk-skip"
+          onClick={() => rootRef.current!.nextElementSibling?.scrollIntoView({ behavior: "smooth" })}
+        >
+          Skip
+        </button>
+      </div>
+    </section>
+  );
+}

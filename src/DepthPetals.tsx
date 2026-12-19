@@ -13,9 +13,19 @@ export default function DepthPetals() {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const onScroll = () => ref.current!.style.setProperty("--scrolled", String(window.scrollY));
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        ref.current?.style.setProperty("--scrolled", String(window.scrollY));
+      });
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (

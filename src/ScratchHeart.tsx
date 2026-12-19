@@ -54,8 +54,6 @@ export default function ScratchHeart({ date }: { date: string }) {
       ctx.textAlign = "center";
       ctx.font = '12px "Pinyon Script", cursive';
       ctx.fillText("Scratch me", 50, 42);
-      ctx.font = "600 3.4px Montserrat, sans-serif";
-      ctx.fillText("RUB WITH YOUR FINGER", 50, 52);
       game.current.foil = countFoil(ctx);
     };
     paint();

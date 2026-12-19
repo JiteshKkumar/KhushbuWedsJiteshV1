@@ -416,8 +416,8 @@ function App() {
           <div className="px-6 lg:mx-auto lg:max-w-[44vw]">
             <p className="font-serif text-xs font-semibold uppercase tracking-[0.2em] text-[#92774F]">With love</p>
             <p className="mx-auto mt-3 max-w-xl font-serif text-3xl leading-tight text-[#7C1F32] sm:text-5xl lg:text-[min(3rem,3.3vw)]">We can&apos;t wait to celebrate with you</p>
-            <p className="font-script mt-5 text-4xl text-[#A4824F] sm:text-5xl">Khushbu &amp; Jitesh</p>
-            <p className="mt-2 font-serif text-sm tracking-[0.15em] text-[#92774F]">{WEDDING_DATE_LABEL}</p>
+            <p className="font-script mt-5 text-5xl leading-tight text-[#7C1F32] sm:text-6xl">Khushbu &amp; Jitesh</p>
+            <p className="mt-2 font-serif text-base font-semibold tracking-[0.12em] text-[#7C1F32] sm:text-lg">{WEDDING_DATE_LABEL}</p>
           </div>
           <img src={FooterBorder} alt="" aria-hidden="true" loading="lazy" className="footer-border" />
           <div className="footer-credit">

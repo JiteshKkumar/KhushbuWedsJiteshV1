@@ -45,7 +45,7 @@ export default function OpeningCard({ onOpen }: { onOpen: () => void }) {
       <span className="card-seal">
         <img src={Seal} alt="" />
         <span className="card-monogram">
-          K<span className="mx-[0.12em] text-[0.55em]">&#10084;&#65038;</span>J
+          J<span className="mx-[0.12em] text-[0.55em]">&amp;</span>K
         </span>
       </span>
       <span className="card-hint">Tap to open</span>

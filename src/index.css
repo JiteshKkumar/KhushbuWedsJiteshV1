@@ -269,8 +269,10 @@
 }
 
 .hero-far {
-  bottom: 0;
+  bottom: 1rem;
+  left: -6%;
   translate: calc(var(--pointer, 0) * -8px) calc(var(--scrolled, 0px) * 0.3);
+  width: 112%;
 }
 
 /* the empty sky of the painting fades into the paper */
@@ -290,7 +292,9 @@
 
 @media (min-aspect-ratio: 3/4) {
   .hero-far {
-    bottom: -3.5rem;
+    bottom: -4rem;
+    left: -4%;
+    width: 108%;
   }
 
   /* the railing sits low so the temple shows over it; the leaves frame the sides */
@@ -300,6 +304,54 @@
 
   .hero-near img {
     mask-image: none;
+  }
+}
+
+@media (min-aspect-ratio: 3/4) and (max-height: 700px) {
+  section.hero {
+    padding-top: clamp(3.75rem, 8.5vh, 4.75rem);
+  }
+
+  .hero > div:last-child {
+    min-height: 7rem;
+  }
+
+  .hero > img {
+    max-width: 3rem;
+    top: 0;
+    width: 3rem;
+  }
+
+  .hero .relative.z-10 > p:first-child {
+    margin-top: 1.25rem;
+  }
+
+  .hero .relative.z-10 > div {
+    margin-top: 0.5rem;
+  }
+
+  .hero .relative.z-10 > p:nth-of-type(2) {
+    margin-bottom: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .hero-far {
+    bottom: -6rem;
+  }
+
+  .hero h1 {
+    font-size: min(5rem, 8.5vh);
+  }
+
+  .hero h1 > span:nth-child(2) {
+    font-size: 0.75em;
+    padding-block: 0.1rem;
+  }
+
+  .hero h1 + p {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    margin-top: 0.25rem;
   }
 }
 
@@ -327,7 +379,7 @@
 .hero-couple {
   bottom: 25%;
   height: clamp(9.5rem, 23svh, 15rem);
-  left: 61%;
+  left: 50%;
   position: absolute;
   translate: -50% 0;
 }
@@ -351,7 +403,7 @@
 
 @media (min-width: 640px) {
   .puja-front {
-    margin-top: -10rem;
+    margin-top: -15rem;
   }
 
   .puja-stage {
@@ -367,6 +419,21 @@
     mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
       linear-gradient(to bottom, #000 74%, transparent);
     mask-composite: intersect;
+  }
+}
+
+@media (min-aspect-ratio: 3/4) and (max-height: 700px) {
+  .puja-front {
+    margin-top: -15.625rem;
+  }
+
+  .puja-front + section {
+    padding-top: 2rem;
+  }
+
+  .puja-floor {
+    mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-composite: add;
   }
 }
 
@@ -1108,11 +1175,14 @@
   align-items: center;
   color: #6b1426;
   display: flex;
-  font-family: "Pinyon Script", cursive;
-  font-size: calc(var(--seal) * 0.22);
+  font-family: Cinzel, Georgia, serif;
+  font-size: calc(var(--seal) * 0.28);
+  font-weight: 600;
   inset: 0;
+  letter-spacing: 0.02em;
   justify-content: center;
   position: absolute;
+  text-shadow: 0 1px 1px rgba(255, 244, 220, 0.85);
 }
 
 .card-hint {

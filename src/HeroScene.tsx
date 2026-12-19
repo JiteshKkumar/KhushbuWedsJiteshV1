@@ -15,14 +15,27 @@ export default function HeroScene() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const scene = ref.current!;
-    const onScroll = () => scene.style.setProperty("--scrolled", `${Math.min(window.scrollY, window.innerHeight)}px`);
-    const onPointer = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") scene.style.setProperty("--pointer", `${e.clientX / window.innerWidth - 0.5}`);
+    let frame = 0;
+    let pointerX: number | null = null;
+    const update = () => {
+      frame = 0;
+      scene.style.setProperty("--scrolled", `${Math.min(window.scrollY, window.innerHeight)}px`);
+      if (pointerX !== null) scene.style.setProperty("--pointer", `${pointerX}`);
     };
-    onScroll();
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const onScroll = scheduleUpdate;
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      pointerX = e.clientX / window.innerWidth - 0.5;
+      scheduleUpdate();
+    };
+    scheduleUpdate();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointer);
     };

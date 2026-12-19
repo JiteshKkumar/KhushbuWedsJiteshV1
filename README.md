@@ -6,6 +6,7 @@ Vite + React + Tailwind. Served at `/` and `/to-khushbu-jitesh-wedding` (see `ve
 npm install
 npm run dev
 npm run build
+npm start
 vercel --prod   # deploy
 ```
 
